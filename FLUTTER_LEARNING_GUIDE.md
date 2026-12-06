@@ -1,141 +1,118 @@
-# 🚀 Flutter Beginner Roadmap & Project Architecture Guide
+# Flutter Beginner Roadmap & Architecture Guide (Celtic Trekking)
 
-Welcome to Flutter! This guide provides an assessment of your current project structure, a recommended architecture for scaling your code, and a structured, step-by-step learning roadmap.
-
----
-
-## 1. Assessment of Your Current Project
-
-### Current State
-* **Root level**: Standard Flutter setup with platform folders (`android/`, `ios/`, `linux/`, `macos/`, `web/`, `windows/`) and configuration files (`pubspec.yaml`, `analysis_options.yaml`).
-* **`lib/` folder**: Currently, the entire app (UI, models, mock data, widgets, and logic) is contained in a single 1,380+ line file: `lib/main.dart`.
-
-### Is it organized?
-While single-file setups are fine for quick prototypes, real-world Flutter apps break code into modular, reusable files and folders. Keeping everything in `main.dart` makes it difficult to maintain, test, and collaborate on.
+Welcome to Flutter! This guide explains **how this app works**, **where every piece of code lives**, and a **step-by-step path to learn Flutter** using this exact project.
 
 ---
 
-## 2. Recommended Folder Structure
+## 1. Big Picture: How a Flutter App Runs
 
-Here is the industry-standard **Layer-First** architecture recommended for this app:
+1. Flutter starts at **`lib/main.dart`** (`main()`), which calls `runApp(const CelticTrekkingApp())`.
+2. **`CelticTrekkingApp`** (`lib/app/app.dart`) builds `MaterialApp` — the root widget that provides navigation, Material UI styling, and your theme.
+3. Every visual element on screen (text, buttons, images, spacing, scrolling lists) is a **Widget** arranged in a tree.
+4. When data changes (e.g., API finishes loading treks, user types in search, or taps `EN / FR`), **`setState(...)`** tells Flutter to rebuild only the changed part of the widget tree.
 
 ```text
-lib/
-├── main.dart                      # App entry point (initialization & runApp)
-├── app.dart                       # MaterialApp configuration & theme setup
-├── constants/                     # Colors, styles, dimensions, strings
-│   ├── app_colors.dart
-│   └── app_styles.dart
-├── models/                        # Data classes / models
-│   └── trek_item.dart
-├── screens/                       # Full page views
-│   ├── dashboard_screen.dart
-│   ├── trek_detail_screen.dart
-│   └── favorites_screen.dart
-├── widgets/                       # Reusable UI components
-│   ├── category_filter_bar.dart
-│   ├── trek_card.dart
-│   └── rating_badge.dart
-└── services/                      # API calls, database, or mock repositories
-    └── trek_repository.dart
+lib/main.dart
+  └── CelticTrekkingApp (lib/app/app.dart)
+        ├── AppSession.restoreFromStorage() -> auto-verifies token via GET /api/v1/auth/me
+        ├── LandingScreen (lib/features/landing/presentation/landing_screen.dart)
+        │     ├── BrandLogo.onDark (assets/images/logo.png)
+        │     └── EN / FR Toggle -> AppSession (lib/core/state/app_session.dart)
+        ├── LoginScreen & RegisterScreen (lib/features/auth/presentation/)
+        │     └── AuthRepository -> ApiClient -> /api/v1/auth/login & /register
+        └── MainShell (lib/features/shell/presentation/main_shell.dart)
+              ├── Tab 0: HomeScreen -> HomeRepository -> /api/v1/home & /api/v1/treks
+              ├── Tab 1: Treks List
+              ├── Tab 2: Places Grid
+              ├── Tab 3: My Trips
+              └── Tab 4: AccountScreen ("My Celtic" + Log out)
+                    └── ContactScreen -> ContactRepository -> /api/v1/contact/info & /contact/send
 ```
 
 ---
 
-## 3. Step-by-Step Flutter Learning Roadmap
+## 2. Industry-Standard Folder Structure (`Feature-First + Core`)
+
+Real production Flutter apps use **Feature-First** organization so every screen, its data models, and its API repository stay together instead of dumping everything into one giant folder.
 
 ```text
-┌─────────────────────────┐
-│   Step 1: Dart Basics   │
-└───────────┬─────────────┘
-            ▼
-┌─────────────────────────┐
-│ Step 2: Widgets & UI    │
-└───────────┬─────────────┘
-            ▼
-┌─────────────────────────┐
-│ Step 3: Refactoring     │
-└───────────┬─────────────┘
-            ▼
-┌─────────────────────────┐
-│ Step 4: State Mgmt      │
-└───────────┬─────────────┘
-            ▼
-┌─────────────────────────┐
-│ Step 5: Navigation      │
-└───────────┬─────────────┘
-            ▼
-┌─────────────────────────┐
-│ Step 6: APIs & Storage  │
-└───────────┬─────────────┘
-            ▼
-┌─────────────────────────┐
-│ Step 7: Testing & Build │
-└─────────────────────────┘
+demo/
+├── pubspec.yaml                       # Dependencies (http) & declared assets (assets/images/)
+├── assets/images/                     # Bundled images (logo.png, app_icon.png, nepal_trek.jpg)
+├── android/                           # Android Gradle build & manifest configuration
+├── test/widget_test.dart              # Automated UI navigation test
+└── lib/
+    ├── main.dart                      # Entry point (10 lines)
+    ├── app/                           # App-wide setup
+    │   ├── app.dart                   # MaterialApp, theme, root screen switch
+    │   └── theme/
+    │       ├── app_colors.dart        # Color tokens (#0B1C3A navy, #2456B5 blue, #F7F9FC bg)
+    │       └── app_text_styles.dart   # Reusable TextStyle & BoxShadow tokens
+    ├── core/                          # Shared code used by multiple features
+    │   ├── constants/
+    │   │   ├── api_constants.dart     # Base URL (celtictrekking.com.np) & endpoint paths
+    │   │   └── asset_paths.dart       # Image path constants
+    │   ├── network/
+    │   │   └── api_client.dart        # HTTP GET/POST, headers, timeouts, JSON decoding
+    │   ├── state/
+    │   │   └── app_session.dart       # Shared user login info & EN/FR language state
+    │   └── widgets/
+    │       ├── brand_logo.dart        # Reusable Celtic Trekking logo widget
+    │       ├── app_bottom_nav.dart    # 5-tab bottom bar
+    │       └── trek_card.dart         # Reusable trek card
+    └── features/                      # One folder per product feature
+        ├── auth/                      # Login, Register & persistent session auth
+        │   ├── data/auth_repository.dart
+        │   └── presentation/
+        │       ├── login_screen.dart
+        │       └── register_screen.dart
+        ├── landing/                   # Welcome hero & EN/FR switch
+        │   └── presentation/
+        │       └── landing_screen.dart
+        ├── home/                      # Homepage + search + featured hero + treks
+        │   ├── data/
+        │   │   ├── home_repository.dart
+        │   │   └── models/{home_slide,destination_item,trek_item}.dart
+        │   └── presentation/
+        │       ├── home_screen.dart
+        │       └── widgets/{featured_hero_card,destination_card}.dart
+        ├── contact/                   # Office info + enquiry form
+        │   ├── data/
+        │   │   ├── contact_repository.dart
+        │   │   └── models/contact_info.dart
+        │   └── presentation/contact_screen.dart
+        ├── account/                   # "My Celtic" profile, settings & Log out
+        │   └── presentation/account_screen.dart
+        └── shell/                     # Bottom-navigation tab container
+            └── presentation/main_shell.dart
 ```
 
-### 🔹 Step 1: Dart Fundamentals
-Before diving deeper into UI, ensure comfort with Dart essentials:
-- **Variables & Types**: `String`, `int`, `double`, `bool`, `List`, `Map`, `Set`.
-- **Null Safety**: `String?` (nullable), `!` (null assertion), `??` (default operator).
-- **Object-Oriented Programming**: Classes, constructors, named parameters, inheritance, `final` vs `const`.
-- **Async Programming**: `Future`, `async`/`await`, `Stream`.
-
-### 🔹 Step 2: Widget Tree & UI Fundamentals
-In Flutter, **everything is a widget**.
-- **Stateless vs Stateful**:
-  - `StatelessWidget`: Static UI that does not change over time (e.g., icons, text).
-  - `StatefulWidget`: Dynamic UI that rebuilds when state changes via `setState()`.
-- **Core Layout Widgets**:
-  - `Row` (horizontal) & `Column` (vertical)
-  - `Container`, `Padding`, `SizedBox`
-  - `Stack` & `Positioned` (overlapping widgets)
-  - `ListView.builder` (scrollable lists) and `GridView.builder` (grid layouts)
-  - `Scaffold` (provides standard Material app layout with AppBar, BottomNavigationBar, Body).
-
-### 🔹 Step 3: Project Modularization (Hands-on with this Project)
-Practice by breaking down your current `lib/main.dart`:
-1. **Extract Models**: Move `TrekItem` class to `lib/models/trek_item.dart`.
-2. **Extract Theme & Constants**: Move colors (`0xFF1E5631`, `0xFFD4AF37`) to `lib/constants/app_colors.dart`.
-3. **Extract Screens**: Move `MainDashboardScreen` to `lib/screens/dashboard_screen.dart`.
-4. **Extract Cards**: Move reusable trek card widgets into `lib/widgets/trek_card.dart`.
-
-### 🔹 Step 4: State Management
-As applications grow beyond `setState()`, state management helps share data between screens without passing variables manually through constructors.
-- **Beginner**: `setState()` and `ValueNotifier`
-- **Intermediate**: `Provider` or `Riverpod`
-- **Advanced / Enterprise**: `Bloc` (Business Logic Component)
-
-### 🔹 Step 5: Navigation & Routing
-- Basic Navigation: `Navigator.push()` and `Navigator.pop()`
-- Modern Named & Declarative Routing: `go_router` package for deep-linking and web/mobile history management.
-
-### 🔹 Step 6: Networking & APIs
-- Fetch data from REST APIs using the `http` or `dio` package.
-- Convert JSON to Dart objects (`jsonDecode` + `fromJson` factory methods).
-- Handle loading, success, and error states gracefully in UI with `FutureBuilder`.
-
-### 🔹 Step 7: Local Storage & Persistence
-- Simple key-value storage: `shared_preferences` (e.g. user theme preferences, token).
-- Offline databases: `isar`, `hive`, or `sqflite` (e.g. saving offline treks).
+### Where Do I Edit Things? (Quick Cheat Sheet)
+| What you want to change | Open this file |
+|---|---|
+| Colors (navy, blue, backgrounds) | `lib/app/theme/app_colors.dart` |
+| Font sizes & heading styles | `lib/app/theme/app_text_styles.dart` |
+| API domain or endpoint paths | `lib/core/constants/api_constants.dart` |
+| Logo sizing / appearance | `lib/core/widgets/brand_logo.dart` |
+| Welcome page & Sign-in sheet | `lib/features/landing/presentation/` |
+| Homepage layout, hero, search, cards | `lib/features/home/presentation/` |
+| Contact info & enquiry form | `lib/features/contact/presentation/contact_screen.dart` |
+| Account ("My Celtic") menu items | `lib/features/account/presentation/account_screen.dart` |
+| Bottom navigation bar tabs | `lib/core/widgets/app_bottom_nav.dart` & `main_shell.dart` |
 
 ---
 
-## 4. Daily Developer Workflow & Hot Reload Cheat Sheet
+## 3. Your 6-Step Flutter Learning Path (Using This App)
 
-| Action | Shortcut (in Terminal) | Description |
-|---|---|---|
-| **Hot Reload** | `r` | Injects code updates into the running Dart VM instantly without resetting state. |
-| **Hot Restart** | `R` | Rebuilds app state and restarts the app lifecycle. |
-| **Quit** | `q` | Terminates the running Flutter session. |
-| **Format Code** | `dart format .` | Automatically formats Dart code according to official guidelines. |
-| **Analyze** | `flutter analyze` | Detects syntax errors, warnings, and lint suggestions. |
-
----
-
-## 5. Next Practical Step
-Try extracting the `TrekItem` model out of `main.dart` into a new file `lib/models/trek_item.dart` and importing it back into `main.dart` with:
-```dart
-import 'models/trek_item.dart';
-```
-This is your first step toward building clean, production-ready Flutter applications!
+1. **Step 1 — Dart Basics** (`lib/features/home/data/models/trek_item.dart`):
+   Learn `final`, `const`, constructors (`required this.name`), null safety (`String?`, `??`), and `factory TrekItem.fromJson(...)` which turns raw JSON maps from the server into safe Dart objects.
+2. **Step 2 — Layout Widgets** (`lib/core/widgets/trek_card.dart`):
+   Understand `Container` (box with padding, rounded corners, border), `Column` (vertical stack), `Row` (horizontal strip), `Expanded` (take remaining space), and `Stack` (layer text/badges on top of an image).
+3. **Step 3 — `StatelessWidget` vs `StatefulWidget`** (`lib/features/landing/presentation/landing_screen.dart`):
+   `BrandLogo` is `StatelessWidget` (fixed display). `LandingScreen` is `StatefulWidget` because tapping `EN / FR` changes state and triggers a rebuild.
+4. **Step 4 — Async Data & API Calls** (`lib/core/network/api_client.dart` & `lib/features/home/data/home_repository.dart`):
+   Learn `Future<T>`, `async`, `await`, and `try / catch`. Notice how `HomeScreen.initState()` calls `_loadData()`, fetches `/api/v1/home` and `/api/v1/treks` in parallel with `Future.wait(...)`, and falls back gracefully if offline.
+5. **Step 5 — Forms & Validation** (`lib/features/contact/presentation/contact_screen.dart`):
+   Learn `TextEditingController`, `GlobalKey<FormState>`, `TextFormField(validator: ...)`, and loading spinners while waiting for `POST /api/v1/contact/send`.
+6. **Step 6 — Testing & Running** (`test/widget_test.dart`):
+   Run `flutter analyze --no-fatal-infos`, `flutter test`, and `flutter run` to see how automated tests verify screen transitions without touching a phone.
