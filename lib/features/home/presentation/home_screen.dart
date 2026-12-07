@@ -22,7 +22,7 @@ class HomeScreen extends StatefulWidget {
   final ValueChanged<TrekItem> onSelectTrek;
   final VoidCallback onOpenReviews;
   final VoidCallback onOpenAgency;
-  final VoidCallback onLocaleToggled;
+  final VoidCallback onOpenLanguage;
 
   const HomeScreen({
     super.key,
@@ -32,7 +32,7 @@ class HomeScreen extends StatefulWidget {
     required this.onSelectTrek,
     required this.onOpenReviews,
     required this.onOpenAgency,
-    required this.onLocaleToggled,
+    required this.onOpenLanguage,
   });
 
   @override
@@ -54,19 +54,31 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _loading = true;
   String? _error;
   Timer? _autoSlideTimer;
+  late String _loadedLocale;
 
   @override
   void initState() {
     super.initState();
+    _loadedLocale = _session.locale;
+    _session.addListener(_onSessionChanged);
     _loadData();
   }
 
   @override
   void dispose() {
+    _session.removeListener(_onSessionChanged);
     _autoSlideTimer?.cancel();
     _searchController.dispose();
     _slideController.dispose();
     super.dispose();
+  }
+
+  void _onSessionChanged() {
+    if (!mounted) return;
+    if (_session.locale != _loadedLocale) {
+      _loadedLocale = _session.locale;
+      _loadData();
+    }
   }
 
   void _startAutoSlide() {
@@ -146,12 +158,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _toggleLanguage() async {
-    await _session.toggleLocale();
-    widget.onLocaleToggled();
-    await _loadData();
-  }
-
   List<DestinationItem> get _filteredDestinations {
     if (_searchQuery.isEmpty) return _destinations;
     final q = _searchQuery.toLowerCase();
@@ -197,7 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Flexible(child: BrandLogo.onLight(height: 50)),
                   const SizedBox(width: 12),
                   InkWell(
-                    onTap: _toggleLanguage,
+                    onTap: widget.onOpenLanguage,
                     borderRadius: BorderRadius.circular(24),
                     child: Padding(
                       padding: const EdgeInsets.all(6),

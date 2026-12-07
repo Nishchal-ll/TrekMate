@@ -13,7 +13,7 @@ class AccountScreen extends StatefulWidget {
   final VoidCallback onOpenEnquiries;
   final VoidCallback onOpenReviews;
   final VoidCallback onOpenSecurity;
-  final VoidCallback onLocaleToggled;
+  final VoidCallback onOpenLanguage;
   final VoidCallback onOpenFaqs;
   final VoidCallback onOpenAgency;
   final VoidCallback onOpenContact;
@@ -28,7 +28,7 @@ class AccountScreen extends StatefulWidget {
     required this.onOpenEnquiries,
     required this.onOpenReviews,
     required this.onOpenSecurity,
-    required this.onLocaleToggled,
+    required this.onOpenLanguage,
     required this.onOpenFaqs,
     required this.onOpenAgency,
     required this.onOpenContact,
@@ -210,10 +210,7 @@ class _AccountScreenState extends State<AccountScreen> {
               subtitle: isFrench
                   ? 'Français · English available'
                   : 'English · Français available',
-              onTap: () async {
-                await _session.toggleLocale();
-                widget.onLocaleToggled();
-              },
+              onTap: widget.onOpenLanguage,
             ),
             const SizedBox(height: 12),
 

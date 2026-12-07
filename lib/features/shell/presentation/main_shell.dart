@@ -5,6 +5,7 @@ import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../account/presentation/account_screen.dart';
 import '../../account/presentation/change_password_screen.dart';
 import '../../account/presentation/edit_profile_screen.dart';
+import '../../account/presentation/language_screen.dart';
 import '../../bookings/presentation/booking_summary_screen.dart';
 import '../../bookings/presentation/choose_dates_screen.dart';
 import '../../bookings/presentation/my_trips_screen.dart';
@@ -78,6 +79,14 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  void _openLanguage() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LanguageScreen(onLocaleChanged: () => setState(() {})),
+      ),
+    );
+  }
+
   void _openTrekDetail(TrekItem trek) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -136,7 +145,7 @@ class _MainShellState extends State<MainShell> {
         onSelectTrek: _openTrekDetail,
         onOpenReviews: () => _openReviews(publicOnly: true),
         onOpenAgency: _openAgency,
-        onLocaleToggled: () => setState(() {}),
+        onOpenLanguage: _openLanguage,
       ),
       ExploreTreksScreen(
         onBack: () => setState(() => _tabIndex = 0),
@@ -172,7 +181,7 @@ class _MainShellState extends State<MainShell> {
             ),
           );
         },
-        onLocaleToggled: () => setState(() {}),
+        onOpenLanguage: _openLanguage,
         onOpenFaqs: () {
           Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const FaqsScreen()),
