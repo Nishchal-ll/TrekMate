@@ -9,6 +9,7 @@ import 'package:demo/app/app.dart';
 import 'package:demo/core/constants/api_constants.dart';
 import 'package:demo/core/widgets/app_buttons.dart';
 import 'package:demo/core/widgets/brand_logo.dart';
+import 'package:demo/features/info/data/info_repository.dart';
 
 final Uint8List _transparentImage = Uint8List.fromList([
   0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
@@ -206,7 +207,10 @@ class _MockHttpRequest extends Fake implements HttpClientRequest {
           'slug': 'nepal',
           'description': '<p>Himalayan trails across Nepal.</p>',
           'image_url': 'https://celtictrekking.com.np/storage/nepal.jpg',
-          'gallery': ['https://celtictrekking.com.np/storage/nepal.jpg'],
+          'gallery': [
+            'https://celtictrekking.com.np/storage/nepal.jpg',
+            'https://celtictrekking.com.np/storage/tibet.jpg',
+          ],
           'destination': {'id': 1, 'name': 'Nepal', 'slug': 'nepal'},
           'parsed_circuits': [
             {
@@ -218,8 +222,34 @@ class _MockHttpRequest extends Fake implements HttpClientRequest {
                 'max_altitude': {'label': '5,416 m'},
                 'difficulty': {'label': 'Challenging'},
               },
-              'timeline': [],
-              'map_waypoints': [],
+              'timeline': [
+                {
+                  'day': 1,
+                  'label': 'Day 01',
+                  'title': 'Arrive in Kathmandu',
+                  'altitude': '1,400 m',
+                  'duration': 'Arrival',
+                  'description': 'Meet your team and settle into the city.',
+                  'max_meters': 1400,
+                },
+                {
+                  'day': 2,
+                  'label': 'Day 02',
+                  'title': 'Trek to Chame',
+                  'altitude': '2,670 m',
+                  'duration': '5-6 hrs',
+                  'description': 'Pine forests and traditional villages.',
+                  'max_meters': 2670,
+                },
+              ],
+              'map_waypoints': [
+                {'name': 'Kathmandu', 'lat': 27.7172, 'lng': 85.324, 'day': 1},
+                {'name': 'Thorong La', 'lat': 28.7926, 'lng': 83.9372, 'day': 9},
+              ],
+              'elevation_profile': [
+                {'day': 1, 'meters': 1400},
+                {'day': 9, 'meters': 5416},
+              ],
             },
           ],
           'departures': [
@@ -417,14 +447,22 @@ void main() {
     await tester.pumpWidget(const CelticTrekkingApp());
     await tester.pumpAndSettle();
 
-    // 1. Landing with BrandLogo & custom AppPrimaryButton
+    // 1. Landing with BrandLogo, custom AppPrimaryButton, and EN/FR switch
     expect(find.byType(BrandLogo), findsOneWidget);
     expect(find.byType(AppPrimaryButton), findsOneWidget);
+    await tester.tap(find.text('FR'));
+    await tester.pumpAndSettle();
+    expect(find.text('Explorer les voyages'), findsOneWidget);
+    await tester.tap(find.text('EN'));
+    await tester.pumpAndSettle();
+    expect(find.text('Explore journeys'), findsOneWidget);
 
-    // 2. Register flow
+    // 2. Login screen cleanup & Register flow
     await tester.tap(find.text('Sign in to my account'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.textContaining('Demo account'), findsNothing);
+    expect(find.textContaining('Continue exploring'), findsNothing);
 
     await tester.tap(find.text('Create an account'));
     await tester.pumpAndSettle();
@@ -454,7 +492,25 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('auth_token'), '12|testToken123');
 
-    // 4. Explore Treks -> Trek Detail -> Choose dates
+    // 3b. Globe icon opens LanguageScreen -> switch FR -> back -> switch EN
+    await tester.tap(find.byIcon(Icons.language).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Adventure speaks\nyour language.'), findsOneWidget);
+    await tester.tap(find.text('Français'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Terminé'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trouvez votre prochain horizon'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.language).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Find your next horizon'), findsOneWidget);
+
+    // 4. Explore Treks -> Trek Detail tabs (Overview, Itinerary, Route, Photos) -> Choose dates
     await tester.tap(find.text('Treks'));
     await tester.pumpAndSettle();
     expect(find.text('Explore treks'), findsOneWidget);
@@ -463,7 +519,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Annapurna Circuit'), findsWidgets);
 
-    await tester.tap(find.text('Choose dates'));
+    await tester.tap(find.text('Itinerary'));
+    await tester.pumpAndSettle();
+    expect(find.text('Every day, a new perspective.'), findsOneWidget);
+    expect(find.text('01'), findsOneWidget);
+
+    await tester.tap(find.text('Route'));
+    await tester.pumpAndSettle();
+    expect(find.text('The journey in elevation'), findsOneWidget);
+
+    await tester.tap(find.text('Photos'));
+    await tester.pumpAndSettle();
+    expect(find.text('Annapurna Circuit, a new perspective.'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Plan this journey'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Plan this journey'));
     await tester.pumpAndSettle();
     expect(find.text('Make room for adventure.'), findsOneWidget);
 
@@ -512,5 +586,18 @@ void main() {
       ApiConstants.normalizeImageUrl('http://celtictrekking.com.np/storage/tibet.jpg'),
       'https://celtictrekking.com.np/storage/tibet.jpg',
     );
+  });
+
+  test('LegalBlock.fromJson strips HTML tags and decodes entities', () {
+    final block = LegalBlock.fromJson({
+      'title': '<strong>CELTIC TREKKING</strong>',
+      'paragraphs': [
+        'Host: 1&amp;1 Internet SARL &mdash; <a href="https://example.com">link</a>',
+      ],
+    });
+    expect(block.title, 'CELTIC TREKKING');
+    expect(block.paragraphs.first.contains('<strong>'), isFalse);
+    expect(block.paragraphs.first.contains('1&1 Internet SARL'), isTrue);
+    expect(block.paragraphs.first.contains('<a '), isFalse);
   });
 }
