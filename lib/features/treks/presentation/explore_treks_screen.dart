@@ -270,7 +270,9 @@ class _ExploreTreksScreenState extends State<ExploreTreksScreen> {
                     child: TrekCard(
                       trek: trek,
                       onTap: () => widget.onSelectTrek(trek),
-                      actionLabel: isFrench ? 'Voir' : 'View',
+                      bottomLabel: isFrench
+                          ? 'Tarif sur demande'
+                          : 'Price on request',
                     ),
                   ),
                 ),

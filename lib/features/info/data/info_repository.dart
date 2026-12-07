@@ -19,8 +19,8 @@ class FaqEntry {
     return FaqEntry(
       id: int.tryParse(json['id']?.toString() ?? '0') ?? 0,
       trekId: int.tryParse(json['trek_id']?.toString() ?? ''),
-      question: json['question']?.toString().trim() ?? '',
-      answer: json['answer']?.toString().trim() ?? '',
+      question: AgencyInfo._stripHtml(json['question']?.toString() ?? ''),
+      answer: AgencyInfo._stripHtml(json['answer']?.toString() ?? ''),
     );
   }
 }
@@ -84,8 +84,17 @@ class AgencyInfo {
     );
   }
 
-  static String _stripHtml(String html) =>
-      html.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  static String _stripHtml(String html) => html
+      .replaceAll(RegExp(r'<[^>]*>'), ' ')
+      .replaceAll('&nbsp;', ' ')
+      .replaceAll('&amp;', '&')
+      .replaceAll('&quot;', '"')
+      .replaceAll('&#039;', "'")
+      .replaceAll('&apos;', "'")
+      .replaceAll('&mdash;', '—')
+      .replaceAll('&ndash;', '–')
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
 }
 
 class LegalBlock {
@@ -100,10 +109,13 @@ class LegalBlock {
   factory LegalBlock.fromJson(Map<String, dynamic> json) {
     final rawParas = json['paragraphs'];
     final paras = rawParas is List
-        ? rawParas.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).toList()
+        ? rawParas
+            .map((e) => AgencyInfo._stripHtml(e?.toString() ?? ''))
+            .where((e) => e.isNotEmpty)
+            .toList()
         : <String>[];
     return LegalBlock(
-      title: json['title']?.toString().trim() ?? '',
+      title: AgencyInfo._stripHtml(json['title']?.toString() ?? ''),
       paragraphs: paras,
     );
   }

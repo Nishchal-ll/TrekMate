@@ -203,7 +203,9 @@ class _BookingSummaryScreenState extends State<BookingSummaryScreen> {
                 children: [
                   _KvRow(
                     label: isFrench ? 'Participants' : 'Trekkers',
-                    value: '${_booking.persons} people',
+                    value: isFrench
+                        ? '${_booking.persons} ${_booking.persons == 1 ? 'personne' : 'personnes'}'
+                        : '${_booking.persons} ${_booking.persons == 1 ? 'person' : 'people'}',
                   ),
                   const SizedBox(height: 12),
                   _KvRow(
@@ -215,14 +217,14 @@ class _BookingSummaryScreenState extends State<BookingSummaryScreen> {
                   const SizedBox(height: 12),
                   _KvRow(
                     label: isFrench ? 'Paiement' : 'Payment status',
-                    value: _booking.paymentStatus,
+                    value: _capitalize(_booking.paymentStatus),
                   ),
                   const SizedBox(height: 12),
                   _KvRow(
                     label: isFrench ? 'Type' : 'Booking type',
                     value: _booking.isFixedDeparture
-                        ? 'Fixed departure'
-                        : 'Private dates',
+                        ? (isFrench ? 'Départ fixe' : 'Fixed departure')
+                        : (isFrench ? 'Dates privées' : 'Private dates'),
                   ),
                 ],
               ),
@@ -258,6 +260,7 @@ class _BookingSummaryScreenState extends State<BookingSummaryScreen> {
 
             AppPrimaryButton(
               label: isFrench ? 'Contacter l\'équipe' : 'Contact the team',
+              showArrow: false,
               onPressed: widget.onContactTeam,
             ),
 
@@ -299,9 +302,22 @@ class _KvRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: AppTextStyles.subtitle),
-        Text(value, style: AppTextStyles.cardTitle.copyWith(fontSize: 14.5)),
+        Expanded(child: Text(label, style: AppTextStyles.subtitle)),
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            style: AppTextStyles.cardTitle.copyWith(fontSize: 14.5),
+          ),
+        ),
       ],
     );
   }
+}
+
+String _capitalize(String value) {
+  final trimmed = value.trim();
+  if (trimmed.isEmpty) return '';
+  return trimmed[0].toUpperCase() + trimmed.substring(1);
 }

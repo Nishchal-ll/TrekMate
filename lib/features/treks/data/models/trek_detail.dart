@@ -79,8 +79,26 @@ class TrekDetail {
         .replaceAll('&amp;', '&')
         .replaceAll('&quot;', '"')
         .replaceAll('&#039;', "'")
+        .replaceAll('&apos;', "'")
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
+  }
+}
+
+class ElevationPoint {
+  final int day;
+  final int meters;
+
+  const ElevationPoint({
+    required this.day,
+    required this.meters,
+  });
+
+  factory ElevationPoint.fromJson(Map<String, dynamic> json) {
+    return ElevationPoint(
+      day: int.tryParse(json['day']?.toString() ?? '0') ?? 0,
+      meters: int.tryParse(json['meters']?.toString() ?? '0') ?? 0,
+    );
   }
 }
 
@@ -96,6 +114,7 @@ class ParsedCircuit {
   final String season;
   final List<TimelineDay> timeline;
   final List<MapWaypoint> waypoints;
+  final List<ElevationPoint> elevationProfile;
 
   const ParsedCircuit({
     required this.name,
@@ -109,6 +128,7 @@ class ParsedCircuit {
     required this.season,
     required this.timeline,
     required this.waypoints,
+    required this.elevationProfile,
   });
 
   factory ParsedCircuit.fromJson(Map<String, dynamic> json) {
@@ -133,6 +153,22 @@ class ParsedCircuit {
             .toList()
         : <MapWaypoint>[];
 
+    final rawElev = json['elevation_profile'];
+    var elevationList = rawElev is List
+        ? rawElev
+            .whereType<Map<String, dynamic>>()
+            .map(ElevationPoint.fromJson)
+            .where((e) => e.meters > 0)
+            .toList()
+        : <ElevationPoint>[];
+
+    if (elevationList.isEmpty && timelineList.isNotEmpty) {
+      elevationList = timelineList
+          .where((d) => d.maxMeters > 0)
+          .map((d) => ElevationPoint(day: d.day, meters: d.maxMeters))
+          .toList();
+    }
+
     return ParsedCircuit(
       name: json['name']?.toString().trim() ?? '',
       slug: json['slug']?.toString().trim() ?? '',
@@ -145,6 +181,7 @@ class ParsedCircuit {
       season: metrics['season']?.toString().trim() ?? '',
       timeline: timelineList,
       waypoints: waypointsList,
+      elevationProfile: elevationList,
     );
   }
 
@@ -165,6 +202,7 @@ class TimelineDay {
   final String altitude;
   final String duration;
   final String description;
+  final int maxMeters;
 
   const TimelineDay({
     required this.day,
@@ -173,16 +211,18 @@ class TimelineDay {
     required this.altitude,
     required this.duration,
     required this.description,
+    required this.maxMeters,
   });
 
   factory TimelineDay.fromJson(Map<String, dynamic> json) {
     return TimelineDay(
       day: int.tryParse(json['day']?.toString() ?? '0') ?? 0,
       label: json['label']?.toString().trim() ?? '',
-      title: json['title']?.toString().trim() ?? '',
+      title: TrekDetail.stripHtml(json['title']?.toString() ?? ''),
       altitude: json['altitude']?.toString().trim() ?? '',
       duration: json['duration']?.toString().trim() ?? '',
-      description: json['description']?.toString().trim() ?? '',
+      description: TrekDetail.stripHtml(json['description']?.toString() ?? ''),
+      maxMeters: int.tryParse(json['max_meters']?.toString() ?? '0') ?? 0,
     );
   }
 }

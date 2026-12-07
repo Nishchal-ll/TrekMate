@@ -9,12 +9,14 @@ class TrekCard extends StatelessWidget {
   final TrekItem trek;
   final VoidCallback onTap;
   final String? actionLabel;
+  final String? bottomLabel;
 
   const TrekCard({
     super.key,
     required this.trek,
     required this.onTap,
     this.actionLabel,
+    this.bottomLabel,
   });
 
   @override
@@ -108,6 +110,17 @@ class TrekCard extends StatelessWidget {
                           Text(
                             '${trek.departuresCount} upcoming departure(s)',
                             style: AppTextStyles.subtitle,
+                          ),
+                        ],
+                        if (bottomLabel != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            bottomLabel!,
+                            style: const TextStyle(
+                              color: AppColors.primaryBlue,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                       ],
