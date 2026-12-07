@@ -69,67 +69,6 @@ class _LandingScreenState extends State<LandingScreen> {
               ),
             ),
           ),
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  const Flexible(child: BrandLogo.onDark(height: 52)),
-                  const SizedBox(width: 12),
-                  GestureDetector(
-                    onTap: _session.toggleLocale,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'EN',
-                            style: TextStyle(
-                              color: AppColors.white.withValues(
-                                alpha: isFrench ? 0.65 : 1.0,
-                              ),
-                              fontSize: 13,
-                              fontWeight:
-                                  isFrench ? FontWeight.w500 : FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            ' / ',
-                            style: TextStyle(
-                              color: AppColors.white.withValues(alpha: 0.7),
-                              fontSize: 13,
-                            ),
-                          ),
-                          Text(
-                            'FR',
-                            style: TextStyle(
-                              color: AppColors.white.withValues(
-                                alpha: isFrench ? 1.0 : 0.65,
-                              ),
-                              fontSize: 13,
-                              fontWeight:
-                                  isFrench ? FontWeight.w700 : FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
           Align(
             alignment: Alignment.bottomCenter,
             child: Column(
@@ -210,7 +149,78 @@ class _LandingScreenState extends State<LandingScreen> {
               ],
             ),
           ),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const Flexible(child: BrandLogo.onDark(height: 52)),
+                  const SizedBox(width: 12),
+                  Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.28),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _LocaleChip(
+                          label: 'EN',
+                          selected: !isFrench,
+                          onTap: () => _session.setLocale('en'),
+                        ),
+                        _LocaleChip(
+                          label: 'FR',
+                          selected: isFrench,
+                          onTap: () => _session.setLocale('fr'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _LocaleChip extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _LocaleChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.white : Colors.transparent,
+      borderRadius: BorderRadius.circular(999),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          child: Text(
+            label,
+            style: TextStyle(
+              color: selected ? AppColors.navy : AppColors.white,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
       ),
     );
   }

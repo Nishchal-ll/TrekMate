@@ -131,7 +131,6 @@ class _CelticTrekkingAppState extends State<CelticTrekkingApp> {
           onBack: () => setState(() => _route = _RootRoute.landing),
           onOpenRegister: () => setState(() => _route = _RootRoute.register),
           onAuthenticated: () => setState(() => _route = _RootRoute.main),
-          onContinueAsGuest: () => setState(() => _route = _RootRoute.main),
         );
       case _RootRoute.register:
         return RegisterScreen(

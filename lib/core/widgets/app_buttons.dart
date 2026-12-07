@@ -22,20 +22,12 @@ class AppPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null && !loading;
+    final fillColor = enabled
+        ? AppColors.primaryBlue
+        : AppColors.primaryBlue.withValues(alpha: 0.45);
 
-    return Container(
-      height: 54,
+    return DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: enabled
-              ? const [Color(0xFF0F2A5E), AppColors.primaryBlue]
-              : [
-                  AppColors.primaryBlue.withValues(alpha: 0.45),
-                  AppColors.primaryBlue.withValues(alpha: 0.45),
-                ],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
         borderRadius: BorderRadius.circular(999),
         boxShadow: enabled
             ? [
@@ -48,57 +40,60 @@ class AppPrimaryButton extends StatelessWidget {
             : const [],
       ),
       child: Material(
-        color: Colors.transparent,
+        color: fillColor,
         borderRadius: BorderRadius.circular(999),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: enabled ? onPressed : null,
-          borderRadius: BorderRadius.circular(999),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: loading
-                ? const Center(
-                    child: SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.2,
-                        color: AppColors.white,
-                      ),
-                    ),
-                  )
-                : Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (showArrow) const SizedBox(width: 28),
-                      Flexible(
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.buttonText.copyWith(
-                            color: AppColors.white,
-                            fontSize: 15,
-                          ),
+          child: SizedBox(
+            height: 54,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: loading
+                  ? const Center(
+                      child: SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.2,
+                          color: AppColors.white,
                         ),
                       ),
-                      if (showArrow) ...[
-                        const SizedBox(width: 12),
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: AppColors.white.withValues(alpha: 0.18),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            trailingIcon ?? Icons.arrow_forward_rounded,
-                            color: AppColors.white,
-                            size: 16,
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (showArrow) const SizedBox(width: 28),
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.buttonText.copyWith(
+                              color: AppColors.white,
+                              fontSize: 15,
+                            ),
                           ),
                         ),
+                        if (showArrow) ...[
+                          const SizedBox(width: 12),
+                          Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: AppColors.white.withValues(alpha: 0.18),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              trailingIcon ?? Icons.arrow_forward_rounded,
+                              color: AppColors.white,
+                              size: 16,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
+                    ),
+            ),
           ),
         ),
       ),
@@ -189,6 +184,7 @@ class AppFilterPill extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final IconData? icon;
+  final EdgeInsetsGeometry? padding;
 
   const AppFilterPill({
     super.key,
@@ -196,6 +192,7 @@ class AppFilterPill extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.icon,
+    this.padding,
   });
 
   @override
@@ -204,14 +201,10 @@ class AppFilterPill extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: padding ??
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          gradient: selected
-              ? const LinearGradient(
-                  colors: [Color(0xFF0F2A5E), AppColors.primaryBlue],
-                )
-              : null,
-          color: selected ? null : AppColors.primaryBlueLight,
+          color: selected ? AppColors.primaryBlue : AppColors.primaryBlueLight,
           borderRadius: BorderRadius.circular(999),
         ),
         child: Row(

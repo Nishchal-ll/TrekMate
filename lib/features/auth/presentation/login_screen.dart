@@ -10,14 +10,12 @@ class LoginScreen extends StatefulWidget {
   final VoidCallback onBack;
   final VoidCallback onOpenRegister;
   final VoidCallback onAuthenticated;
-  final VoidCallback onContinueAsGuest;
 
   const LoginScreen({
     super.key,
     required this.onBack,
     required this.onOpenRegister,
     required this.onAuthenticated,
-    required this.onContinueAsGuest,
   });
 
   @override
@@ -63,12 +61,6 @@ class _LoginScreenState extends State<LoginScreen> {
         _error = result.message;
       });
     }
-  }
-
-  void _fillDemoCredentials() {
-    _emailController.text = 'customer@celtictrekking.com';
-    _passwordController.text = 'password';
-    setState(() => _error = null);
   }
 
   @override
@@ -143,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       return null;
                     },
                     decoration: _inputDecoration(
-                      hint: 'customer@celtictrekking.com',
+                      hint: 'you@example.com',
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -209,60 +201,42 @@ class _LoginScreenState extends State<LoginScreen> {
             AppPrimaryButton(
               label: isFrench ? 'Se connecter' : 'Sign in',
               loading: _loading,
+              showArrow: false,
               onPressed: _submit,
             ),
 
-            const SizedBox(height: 12),
+            const SizedBox(height: 24),
 
             Center(
               child: GestureDetector(
-                onTap: _fillDemoCredentials,
+                onTap: widget.onOpenRegister,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(
-                    isFrench
-                        ? 'Compte démo · Appuyer pour remplir'
-                        : 'Demo account · Tap here to fill credentials',
-                    style: AppTextStyles.subtitle.copyWith(fontSize: 12.5),
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    children: [
+                      Text(
+                        isFrench
+                            ? 'Nouveau sur Celtic ?  '
+                            : 'New to Celtic?  ',
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryBlue,
+                        ),
+                      ),
+                      Text(
+                        isFrench ? 'Créer un compte' : 'Create an account',
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primaryBlue,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
-
-            const SizedBox(height: 28),
-
-            GestureDetector(
-              onTap: widget.onOpenRegister,
-              child: Wrap(
-                children: [
-                  Text(
-                    isFrench
-                        ? 'Nouveau sur Celtic ?  '
-                        : 'New to Celtic?  ',
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primaryBlue,
-                    ),
-                  ),
-                  Text(
-                    isFrench ? 'Créer un compte' : 'Create an account',
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.primaryBlue,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 22),
-            AppSecondaryButton(
-              label: isFrench
-                  ? 'Continuer en tant qu\'invité'
-                  : 'Continue exploring as a guest',
-              onPressed: widget.onContinueAsGuest,
             ),
           ],
         ),
