@@ -3,7 +3,7 @@
 Official Flutter mobile application for **Celtic Trekking Adventure**, built with a clean **Feature-First architecture** and connected live to the Celtic Trekking REST API.
 
 ---
-(https://github.com/Nishchal-ll/TrekMate/blob/main/img.png)
+![Visuals](https://github.com/Nishchal-ll/TrekMate/blob/main/img.png)
 
 ## Features
 
